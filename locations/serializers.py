@@ -10,7 +10,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ['username', 'password', 'email']
 
     def create(self, validated_data):
-        # Використовуємо create_user, щоб пароль захешувався (не лежав у базі текстом)
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data.get('email', ''),

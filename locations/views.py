@@ -1,5 +1,5 @@
 
-from rest_framework import viewsets, filters, generics
+from rest_framework import viewsets, filters, generics, permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
@@ -10,12 +10,12 @@ from django.views.decorators.cache import cache_page
 from django.contrib.auth.models import User
 import pandas as pd
 
-from .models import Location, Category, Review
-from .serializers import LocationSerializer, CategorySerializer, ReviewSerializer, RegisterSerializer
+from .models import Location, Review
+from .serializers import LocationSerializer, ReviewSerializer, RegisterSerializer
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
-    permission_classes = (AllowAny,) # Дозволяємо реєструватися всім
+    permission_classes = (AllowAny,)
     serializer_class = RegisterSerializer
 
 class LocationViewSet(viewsets.ModelViewSet):
@@ -24,6 +24,7 @@ class LocationViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category']
     search_fields = ['name', 'description']
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     @action(detail=False, methods=['get'])
     def export_csv(self, request):
@@ -34,7 +35,7 @@ class LocationViewSet(viewsets.ModelViewSet):
         df.to_csv(path_or_buf=response, index=False)
         return response
 
-    @method_decorator(cache_page(60 * 15))  # Кешуємо на 15 хвилин
+    @method_decorator(cache_page(60 * 15))
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
@@ -42,6 +43,7 @@ class LocationViewSet(viewsets.ModelViewSet):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -55,7 +57,7 @@ class ReviewViewSet(viewsets.ModelViewSet):
             return Response({'status': 'like removed'})
         else:
             review.likes.add(user)
-            review.dislikes.remove(user)  # Прибираємо дизлайк, якщо він був
+            review.dislikes.remove(user)
             return Response({'status': 'liked'})
 
     @action(detail=True, methods=['post'])

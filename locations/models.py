@@ -28,11 +28,3 @@ class Review(models.Model):
     dislikes = models.ManyToManyField(User, related_name='review_dislikes', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-
-# from django.db import models
-
-# class Location(models.Model):
-#     name = models.CharField(max_length=200)       # Текстове поле (VARCHAR)
-#     address = models.TextField()                  # Велике текстове поле (TEXT)
-#     rating = models.FloatField(default=0.0)       # Число з плаваючою точкою
-#     is_active = models.BooleanField(default=True) # Булеве поле (True/False)
